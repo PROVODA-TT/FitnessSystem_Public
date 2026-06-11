@@ -1,0 +1,132 @@
+@model FitnessSystem.Areas.Client.Controllers.BuySubscriptionViewModel
+
+@{
+    ViewData["Title"] = "Купить абонемент";
+}
+
+<div class="text-center mb-4">
+    <h1>Выберите абонемент</h1>
+    <p class="lead text-muted">Инвестируйте в своё здоровье и красоту</p>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<!-- Групповые тренировки -->
+@if (Model.GroupPlans.Any())
+{
+    <h2 class="mb-3 mt-4">🏃 Групповые тренировки</h2>
+    <div class="row mb-4">
+        @foreach (var plan in Model.GroupPlans)
+        {
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 shadow-sm @(plan.Name.Contains("Безлимит") ? "border-primary" : "")">
+                    @if (plan.Name.Contains("Безлимит"))
+                    {
+                        <div class="card-header bg-primary text-white text-center">
+                            <strong>⭐ ХИТ ПРОДАЖ</strong>
+                        </div>
+                    }
+                    else if (plan.Name.Contains("12"))
+                    {
+                        <div class="card-header bg-success text-white text-center">
+                            <strong>🔥 ВЫГОДНО</strong>
+                        </div>
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@plan.Name</h5>
+                        <h3 class="text-primary mb-2">@plan.Price.ToString("N0") ₽</h3>
+                        <p class="card-text small text-muted">@plan.Description</p>
+                        <ul class="list-unstyled mt-auto">
+                            <li>✅ @plan.IncludedVisits посещений</li>
+                            <li>✅ Срок: @plan.DurationDays дней</li>
+                            <li>✅ Групповые занятия</li>
+                        </ul>
+                        <form asp-action="Purchase" asp-route-planId="@plan.Id" method="post" class="mt-auto">
+                            <button type="submit" class="btn btn-primary w-100">Купить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Индивидуальные тренировки -->
+@if (Model.IndividualPlans.Any())
+{
+    <h2 class="mb-3 mt-4">💪 Персональные тренировки</h2>
+    <div class="row mb-4">
+        @foreach (var plan in Model.IndividualPlans)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 shadow-sm @(plan.Name.Contains("12") ? "border-warning" : "")">
+                    @if (plan.Name.Contains("12"))
+                    {
+                        <div class="card-header bg-warning text-dark text-center">
+                            <strong>👑 VIP</strong>
+                        </div>
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@plan.Name</h5>
+                        <h3 class="text-primary mb-2">@plan.Price.ToString("N0") ₽</h3>
+                        <p class="card-text small text-muted">@plan.Description</p>
+                        <ul class="list-unstyled mt-auto">
+                            <li>✅ @plan.IncludedVisits посещений</li>
+                            <li>✅ Срок: @plan.DurationDays дней</li>
+                            <li>✅ Персональный тренер</li>
+                            <li>✅ Индивидуальная программа</li>
+                        </ul>
+                        <form asp-action="Purchase" asp-route-planId="@plan.Id" method="post" class="mt-auto">
+                            <button type="submit" class="btn btn-warning w-100">Купить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Комбо -->
+@if (Model.ComboPlans.Any())
+{
+    <h2 class="mb-3 mt-4">💎 Комбинированные</h2>
+    <div class="row mb-4">
+        @foreach (var plan in Model.ComboPlans)
+        {
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow border-success">
+                    <div class="card-header bg-success text-white text-center">
+                        <strong>🎁 МАКСИМУМ ВОЗМОЖНОСТЕЙ</strong>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@plan.Name</h5>
+                        <h3 class="text-success mb-2">@plan.Price.ToString("N0") ₽</h3>
+                        <p class="card-text">@plan.Description</p>
+                        <ul class="list-unstyled mt-auto">
+                            <li>✅ @plan.IncludedVisits посещений</li>
+                            <li>✅ Срок: @plan.DurationDays дней</li>
+                            <li>✅ Групповые занятия</li>
+                            <li>✅ Персональные тренировки</li>
+                        </ul>
+                        <form asp-action="Purchase" asp-route-planId="@plan.Id" method="post" class="mt-auto">
+                            <button type="submit" class="btn btn-success btn-lg w-100">Купить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="alert alert-info mt-4">
+    <h5>ℹ️ Информация</h5>
+    <ul class="mb-0">
+        <li>При записи на тренировку с абонемента списывается одно посещение</li>
+        <li>Отменить запись можно не позднее чем за 2 часа до начала занятия</li>
+        <li>При отмене занятия посещение возвращается на абонемент</li>
+        <li>Если нет абонемента — можно записаться и оплатить на месте</li>
+    </ul>
+</div>

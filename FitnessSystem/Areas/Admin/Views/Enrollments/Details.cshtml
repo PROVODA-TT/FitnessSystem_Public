@@ -1,0 +1,21 @@
+@model FitnessSystem.Application.DTOs.EnrollmentDto
+
+@{
+    ViewData["Title"] = "Детали записи";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Детали записи</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Клиент</dt>
+        <dd class="col-sm-10">@Model.ClientName</dd>
+        <dt class="col-sm-2">Тренировка</dt>
+        <dd class="col-sm-10">@Model.TrainingSessionInfo</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+</div>

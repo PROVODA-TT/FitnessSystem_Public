@@ -1,0 +1,40 @@
+@model IEnumerable<FitnessSystem.Models.Trainer.TrainerClientViewModel>
+
+@{
+    ViewData["Title"] = "Мои клиенты";
+    Layout = "~/Areas/Trainer/Views/Shared/_Layout.cshtml";
+    var trainingSessionId = ViewBag.TrainingSessionId as int?;
+}
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h1 class="h4 m-0">Мои клиенты</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" asp-area="trainer" asp-controller="Schedule" asp-action="Index">К расписанию</a>
+        @if (trainingSessionId.HasValue)
+        {
+            <a class="btn btn-sm btn-outline-primary" asp-area="trainer" asp-controller="Clients" asp-action="Index">Показать всех</a>
+        }
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-muted">Список пуст.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var c in Model)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3"
+               asp-area="trainer" asp-controller="Clients" asp-action="Details" asp-route-id="@c.ClientId">
+                <div>
+                    <div class="fw-semibold">@c.FullName</div>
+                    <div class="text-muted small">@c.Phone · @c.Email</div>
+                </div>
+                <span class="text-muted small">Детали</span>
+            </a>
+        }
+    </div>
+}
+

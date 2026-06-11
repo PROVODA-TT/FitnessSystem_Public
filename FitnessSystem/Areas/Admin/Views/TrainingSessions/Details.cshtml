@@ -1,0 +1,34 @@
+@model FitnessSystem.Application.DTOs.TrainingSessionDto
+
+@{
+    ViewData["Title"] = "Детали тренировки";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Детали тренировки</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Тип тренировки</dt>
+        <dd class="col-sm-10">@Model.TrainingTypeName</dd>
+        <dt class="col-sm-2">Тренер</dt>
+        <dd class="col-sm-10">@Model.TrainerName</dd>
+        <dt class="col-sm-2">Дата</dt>
+        <dd class="col-sm-10">@Model.Date.ToString("dd.MM.yyyy")</dd>
+        <dt class="col-sm-2">Время</dt>
+        <dd class="col-sm-10">@Model.Time.ToString(@"hh\:mm")</dd>
+        <dt class="col-sm-2">Продолжительность</dt>
+        <dd class="col-sm-10">@Model.Duration минут</dd>
+        <dt class="col-sm-2">Тип</dt>
+        <dd class="col-sm-10">@(Model.IsGroup ? "Групповая" : "Индивидуальная")</dd>
+        <dt class="col-sm-2">Участники</dt>
+        <dd class="col-sm-10">@Model.CurrentParticipants / @Model.MaxParticipants</dd>
+    </dl>
+</div>
+<div>
+    <a asp-area="Admin" asp-action="Edit" asp-controller="TrainingSessions" asp-route-id="@Model.Id" class="btn btn-warning">Изменить</a>
+    <a asp-area="Admin" asp-action="Index" asp-controller="TrainingSessions" class="btn btn-secondary">Назад к списку</a>
+    <a asp-area="Admin" asp-action="Stats" asp-controller="TrainingSessions" asp-route-id="@Model.Id" class="btn btn-info">Статистика и записи</a>
+    <a asp-area="Admin" asp-action="Create" asp-controller="Enrollments" asp-route-trainingSessionId="@Model.Id" class="btn btn-success">Записать клиента</a>
+</div>

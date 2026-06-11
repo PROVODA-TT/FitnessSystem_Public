@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "FitnessSystem",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/FitnessSystem/bin/Debug/net10.0/FitnessSystem.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/FitnessSystem",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5000"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/FitnessSystem/Views"
+      }
+    }
+  ]
+}

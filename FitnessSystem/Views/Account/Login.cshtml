@@ -1,0 +1,61 @@
+@model FitnessSystem.Models.Account.LoginViewModel
+
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="row justify-content-center" data-aos="fade-up">
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card glass-card mt-4">
+            <div class="card-body">
+                <h1 class="h4 mb-3 text-center">
+                    <i class="fas fa-sign-in-alt text-primary"></i> Вход
+                </h1>
+
+                <form method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Identifier" class="form-label">
+                            <i class="fas fa-user text-muted"></i> Телефон или Email
+                        </label>
+                        <input asp-for="Identifier" class="form-control" autocomplete="username" placeholder="Введите телефон или email" />
+                        <span asp-validation-for="Identifier" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">
+                            <i class="fas fa-lock text-muted"></i> Пароль
+                        </label>
+                        <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" placeholder="Введите пароль" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label">
+                            <i class="fas fa-check-circle text-success"></i> Запомнить меня
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient w-100">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                </form>
+
+                <hr class="my-4" />
+                <div class="text-center">
+                    <a asp-action="Register"><i class="fas fa-user-plus"></i> Создать аккаунт</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
+

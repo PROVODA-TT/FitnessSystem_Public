@@ -1,0 +1,207 @@
+@{
+    ViewData["Title"] = "Расписание тренировок";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/main.min.css" />
+    <style>
+        #calendar { min-height: 600px; }
+        .fc-event { cursor: pointer; }
+        /* Светлый фон модального окна */
+        #eventModal .modal-content {
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        #eventModal .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border-bottom: none;
+        }
+        #eventModal .modal-title {
+            color: white;
+        }
+        #eventModal .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        #eventModal .modal-body {
+            background: #f8f9fa;
+            padding: 25px;
+        }
+        #eventModal .modal-footer {
+            background: #ffffff;
+            border-top: 1px solid #e9ecef;
+            border-radius: 0 0 15px 15px;
+        }
+        #eventModal dt {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        #eventModal dd {
+            color: #212529;
+            font-weight: 600;
+        }
+    </style>
+}
+
+<h1 class="h4 mb-3" data-aos="fade-down">
+    <i class="fas fa-calendar-alt text-primary"></i> Расписание тренировок
+</h1>
+
+<div id="alert-container" data-aos="fade-down" data-aos-delay="100"></div>
+
+<div id="calendar" data-aos="fade-up" data-aos-delay="200"></div>
+
+<!-- Модальное окно деталей тренировки -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventModalTitle">
+                    <i class="fas fa-dumbbell text-primary"></i> Тренировка
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4"><i class="fas fa-tag text-info"></i> Тип</dt>
+                    <dd class="col-sm-8" id="modalType"></dd>
+
+                    <dt class="col-sm-4"><i class="fas fa-user text-success"></i> Тренер</dt>
+                    <dd class="col-sm-8" id="modalTrainer"></dd>
+
+                    <dt class="col-sm-4"><i class="fas fa-calendar text-primary"></i> Дата и время</dt>
+                    <dd class="col-sm-8" id="modalDateTime"></dd>
+
+                    <dt class="col-sm-4"><i class="fas fa-clock text-warning"></i> Длительность</dt>
+                    <dd class="col-sm-8" id="modalDuration"></dd>
+
+                    <dt class="col-sm-4"><i class="fas fa-users text-info"></i> Формат</dt>
+                    <dd class="col-sm-8" id="modalFormat"></dd>
+
+                    <dt class="col-sm-4"><i class="fas fa-chair text-secondary"></i> Места</dt>
+                    <dd class="col-sm-8" id="modalSlots"></dd>
+
+                    <dt class="col-sm-4"><i class="fas fa-door-open text-primary"></i> Зал</dt>
+                    <dd class="col-sm-8" id="modalRoom">
+                        <span class="text-muted">Не указан</span>
+                    </dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Закрыть
+                </button>
+                <button type="button" class="btn btn-gradient btn-gradient-success" id="btnEnroll">
+                    <i class="fas fa-calendar-check"></i> Записаться
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales/ru.global.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const calendarEl = document.getElementById('calendar');
+            const modalEl = document.getElementById('eventModal');
+            const eventModal = new bootstrap.Modal(modalEl);
+            let selectedEvent = null;
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                locale: 'ru',
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                buttonText: {
+                    today: 'Сегодня',
+                    month: 'Месяц',
+                    week: 'Неделя',
+                    day: 'День'
+                },
+                events: '/api/calendar/events',
+                eventClick: function (info) {
+                    selectedEvent = info.event;
+                    const props = info.event.extendedProps;
+
+                    document.getElementById('eventModalTitle').innerHTML = '<i class="fas fa-dumbbell text-primary"></i> ' + props.trainingTypeName;
+                    document.getElementById('modalType').textContent = props.trainingTypeName;
+                    document.getElementById('modalTrainer').textContent = props.trainerName;
+                    document.getElementById('modalDateTime').textContent = info.event.start.toLocaleString('ru-RU');
+                    document.getElementById('modalDuration').textContent = props.duration + ' мин';
+                    document.getElementById('modalFormat').textContent = props.isGroup ? 'Групповая' : 'Индивидуальная';
+                    document.getElementById('modalSlots').textContent = props.currentParticipants + ' / ' + props.maxParticipants + ' (свободно: ' + props.availableSlots + ')';
+
+                    // Отображение зала
+                    const modalRoomEl = document.getElementById('modalRoom');
+                    if (props.trainingRoomName) {
+                        modalRoomEl.innerHTML = '<span class="badge bg-primary">' + props.trainingRoomName + '</span>';
+                    } else {
+                        modalRoomEl.innerHTML = '<span class="text-muted">Не указан</span>';
+                    }
+
+                    const btnEnroll = document.getElementById('btnEnroll');
+                    if (props.availableSlots <= 0) {
+                        btnEnroll.disabled = true;
+                        btnEnroll.innerHTML = '<i class="fas fa-ban"></i> Нет мест';
+                        btnEnroll.classList.remove('btn-gradient-success');
+                        btnEnroll.classList.add('btn-secondary');
+                    } else {
+                        btnEnroll.disabled = false;
+                        btnEnroll.innerHTML = '<i class="fas fa-calendar-check"></i> Записаться';
+                        btnEnroll.classList.remove('btn-secondary');
+                        btnEnroll.classList.add('btn-gradient-success');
+                    }
+
+                    eventModal.show();
+                },
+                eventDidMount: function (info) {
+                    const props = info.event.extendedProps;
+                    info.el.title = props.trainingTypeName + '\n' +
+                        'Тренер: ' + props.trainerName + '\n' +
+                        'Мест: ' + props.availableSlots + '/' + props.maxParticipants;
+                }
+            });
+
+            calendar.render();
+
+            document.getElementById('btnEnroll').addEventListener('click', function () {
+                if (!selectedEvent) return;
+                const sessionId = selectedEvent.extendedProps.trainingSessionId;
+
+                fetch('/client/schedule/EnrollAjax?id=' + sessionId, {
+                    method: 'POST',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    }
+                })
+                .then(r => r.json().then(data => ({ ok: r.ok, data })))
+                .then(({ ok, data }) => {
+                    if (ok) {
+                        showToast(data.message, 'success');
+                        eventModal.hide();
+                        calendar.refetchEvents();
+                    } else {
+                        showToast(data.message, 'danger');
+                    }
+                })
+                .catch(err => {
+                    showToast('Ошибка при записи: ' + err.message, 'danger');
+                });
+            });
+
+            function showAlert(type, message) {
+                const container = document.getElementById('alert-container');
+                container.innerHTML = '<div class="alert alert-' + type + ' alert-dismissible fade show">' +
+                    '<i class="fas fa-info-circle"></i> ' + message +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+            }
+        });
+    </script>
+}

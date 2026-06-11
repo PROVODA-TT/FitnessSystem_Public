@@ -1,0 +1,44 @@
+@using FitnessSystem.Infrastructure.Identity
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@functions {
+    string FormatShortName(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return fullName ?? "";
+        var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+            return $"{parts[0]} {parts[1][0]}.";
+        return fullName;
+    }
+}
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var accountLabel = string.Empty;
+    var accountIcon = string.Empty;
+    var accountName = FormatShortName(currentUser?.FullName ?? string.Empty);
+
+    if (User.IsInRole(Roles.Admin))
+    {
+        accountLabel = "Админ";
+        accountIcon = "fa-user-shield";
+    }
+    else if (User.IsInRole(Roles.Trainer))
+    {
+        accountLabel = "Тренер";
+        accountIcon = "fa-chalkboard-teacher";
+    }
+    else if (User.IsInRole(Roles.Client))
+    {
+        accountLabel = "Клиент";
+        accountIcon = "fa-user-circle";
+    }
+
+    <span class="text-muted small">
+        <i class="fas @accountIcon me-1"></i>@accountLabel: @accountName
+    </span>
+}

@@ -1,0 +1,59 @@
+@model FitnessSystem.Application.DTOs.CreateEnrollmentDto
+
+@{
+    ViewData["Title"] = "Записать клиента на тренировку";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Записать клиента на тренировку</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+        {
+            <div class="alert alert-danger">
+                @foreach (var error in (ViewData.ModelState[""]?.Errors ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.ModelBinding.ModelError>()))
+                {
+                    <p>@error.ErrorMessage</p>
+                }
+            </div>
+        }
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="ClientId" class="control-label">Клиент</label>
+                <select asp-for="ClientId" class="form-control" asp-items="ViewBag.Clients">
+                    <option value="">-- Выберите клиента --</option>
+                </select>
+                <span asp-validation-for="ClientId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="TrainingSessionId" class="control-label">Тренировка</label>
+                <select asp-for="TrainingSessionId" class="form-control" asp-items="ViewBag.TrainingSessions">
+                    <option value="">-- Выберите тренировку --</option>
+                </select>
+                <span asp-validation-for="TrainingSessionId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Записать" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        @if (ViewBag.SelectedTrainingSessionId != null)
+        {
+            <text>
+            document.addEventListener('DOMContentLoaded', function() {
+                var select = document.getElementById('TrainingSessionId');
+                if (select) select.value = '@ViewBag.SelectedTrainingSessionId';
+            });
+            </text>
+        }
+    </script>
+}

@@ -1,0 +1,24 @@
+@model FitnessSystem.Application.DTOs.EnrollmentDto
+
+@{
+    ViewData["Title"] = "Удалить запись";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Удалить запись</h1>
+
+<h3>Вы уверены, что хотите удалить эту запись?</h3>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Клиент</dt>
+        <dd class="col-sm-10">@Model.ClientName</dd>
+        <dt class="col-sm-2">Тренировка</dt>
+        <dd class="col-sm-10">@Model.TrainingSessionInfo</dd>
+    </dl>
+    
+    <form asp-action="Delete">
+        <input type="submit" value="Удалить" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+    </form>
+</div>

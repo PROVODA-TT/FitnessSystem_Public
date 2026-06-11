@@ -1,0 +1,229 @@
+﻿@{
+    ViewData["Title"] = "Фитнес-клуб";
+    Layout = "_Layout";
+}
+
+<!-- Hero секция -->
+<section class="hero-section text-white d-flex align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 80vh;">
+    <div class="container text-center py-5">
+        <h1 class="display-3 fw-bold mb-4">Трансформируй своё тело</h1>
+        <p class="lead fs-4 mb-4 opacity-90">Профессиональные тренеры • Групповые и персональные тренировки • Современное оборудование</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-5 py-3 fw-semibold">
+                Начать бесплатно
+            </a>
+            <a href="#pricing" class="btn btn-outline-light btn-lg px-5 py-3">
+                Смотреть тарифы
+            </a>
+        </div>
+        <div class="mt-5">
+            <span class="badge bg-white text-dark px-4 py-2 fs-6">🎁 Первая тренировка бесплатно!</span>
+        </div>
+    </div>
+</section>
+
+<!-- Преимущества -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Почему выбирают нас</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="card-body">
+                        <div class="display-4 mb-3">💪</div>
+                        <h5 class="card-title">Опытные тренеры</h5>
+                        <p class="card-text text-muted">Сертифицированные специалисты с опытом от 5 лет</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="card-body">
+                        <div class="display-4 mb-3">📅</div>
+                        <h5 class="card-title">Гибкое расписание</h5>
+                        <p class="card-text text-muted">Занимайтесь в удобное для вас время с 7:00 до 22:00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="card-body">
+                        <div class="display-4 mb-3">🎯</div>
+                        <h5 class="card-title">Индивидуальный подход</h5>
+                        <p class="card-text text-muted">Персональная программа под ваши цели</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 border-0 shadow-sm text-center p-4">
+                    <div class="card-body">
+                        <div class="display-4 mb-3">🏆</div>
+                        <h5 class="card-title">Результат</h5>
+                        <p class="card-text text-muted">Более 1000 довольных клиентов достигли цели</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Направления -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Наши направления</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow overflow-hidden">
+                    <div class="bg-gradient p-4 text-white text-center" style="background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);">
+                        <span class="display-3">🧘‍♀️</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Йога и Пилатес</h5>
+                        <p class="card-text text-muted">Гармония тела и духа. Идеально для улучшения гибкости и осанки.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow overflow-hidden">
+                    <div class="bg-gradient p-4 text-white text-center" style="background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);">
+                        <span class="display-3">🏋️</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Силовые тренировки</h5>
+                        <p class="card-text text-muted">Набор мышечной массы и рельеф. Работа с тренером.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow overflow-hidden">
+                    <div class="bg-gradient p-4 text-white text-center" style="background: linear-gradient(45deg, #fa709a 0%, #fee140 100%);">
+                        <span class="display-3">🏃</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Кардио и Кроссфит</h5>
+                        <p class="card-text text-muted">Сжигание калорий и выносливость. Энергичные групповые занятия.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Тарифы -->
+<section id="pricing" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-2 fw-bold">Выберите свой абонемент</h2>
+        <p class="text-center text-muted mb-5">Гибкие условия для любых целей</p>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow">
+                    <div class="card-header bg-white text-center border-0 pt-4">
+                        <h5 class="text-muted">Групповые</h5>
+                        <h2 class="fw-bold">от 2 000 ₽</h2>
+                        <small class="text-muted">за 4 занятия</small>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">✅ Йога, Пилатес, Кардио</li>
+                            <li class="mb-2">✅ Срок действия 30 дней</li>
+                            <li class="mb-2">✅ Гибкое расписание</li>
+                            <li class="mb-2">✅ Бесплатная парковка</li>
+                            <li class="text-muted">❌ Персональный тренер</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-4">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary w-100">Выбрать</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-primary shadow-lg position-relative">
+                    <div class="position-absolute top-0 start-50 translate-middle">
+                        <span class="badge bg-primary rounded-pill px-3 py-2">Популярный</span>
+                    </div>
+                    <div class="card-header bg-primary text-white text-center border-0 pt-4">
+                        <h5 class="opacity-75">Персональные</h5>
+                        <h2 class="fw-bold">от 6 000 ₽</h2>
+                        <small class="opacity-75">за 4 занятия</small>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">✅ Индивидуальная программа</li>
+                            <li class="mb-2">✅ Контроль питания</li>
+                            <li class="mb-2">✅ Личный тренер</li>
+                            <li class="mb-2">✅ Гибкое расписание</li>
+                            <li>✅ Замеры и анализ прогресса</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-4">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary w-100">Выбрать</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow">
+                    <div class="card-header bg-dark text-white text-center border-0 pt-4">
+                        <h5 class="opacity-75">Премиум</h5>
+                        <h2 class="fw-bold">12 000 ₽</h2>
+                        <small class="opacity-75">комбо</small>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">✅ 4 персональных тренировки</li>
+                            <li class="mb-2">✅ Безлимит групповых</li>
+                            <li class="mb-2">✅ VIP-зона</li>
+                            <li class="mb-2">✅ Массаж (2 сеанса)</li>
+                            <li>✅ Персональный шкафчик</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-4">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-dark w-100">Выбрать</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA секция -->
+<section class="py-5 text-white text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <h2 class="fw-bold mb-3">Готовы начать?</h2>
+        <p class="lead mb-4 opacity-90">Присоединяйтесь к нашему сообществу и начните трансформацию уже сегодня!</p>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-5 py-3 fw-semibold">
+            Зарегистрироваться бесплатно
+        </a>
+    </div>
+</section>
+
+<!-- Контакты -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h3 class="fw-bold mb-4">Контакты</h3>
+                <ul class="list-unstyled">
+                    <li class="mb-3">📍 г. Москва, ул. Примерная, д. 123</li>
+                    <li class="mb-3">📞 +7 (999) 123-45-67</li>
+                    <li class="mb-3">✉️ info@fitness.local</li>
+                    <li class="mb-3">🕐 Пн-Вс: 7:00 - 22:00</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h3 class="fw-bold mb-4">Быстрая запись</h3>
+                <p class="text-muted">Оставьте заявку и мы перезвоним вам в течение 15 минут!</p>
+                <form class="row g-3">
+                    <div class="col-12">
+                        <input type="text" class="form-control" placeholder="Ваше имя">
+                    </div>
+                    <div class="col-12">
+                        <input type="tel" class="form-control" placeholder="Телефон">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary w-100">Перезвоните мне</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

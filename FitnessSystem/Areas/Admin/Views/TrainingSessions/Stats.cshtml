@@ -1,0 +1,139 @@
+@model FitnessSystem.Application.DTOs.TrainingSessionDto
+@{
+    ViewData["Title"] = "Детали тренировки";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-4">
+            <i class="fas fa-info-circle text-primary"></i> Детали тренировки: @Model.TrainingTypeName
+        </h1>
+        <div>
+            <a asp-area="Admin" asp-action="Index" asp-controller="TrainingSessions" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Назад к расписанию
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <!-- Карточка тренировки -->
+    <div class="card glass-card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-info-circle"></i> Информация о тренировке</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-5">Тип тренировки</dt>
+                        <dd class="col-sm-7">@Model.TrainingTypeName</dd>
+
+                        <dt class="col-sm-5">Тренер</dt>
+                        <dd class="col-sm-7">@Model.TrainerName</dd>
+
+                        <dt class="col-sm-5">Дата</dt>
+                        <dd class="col-sm-7">@Model.Date.ToString("dd.MM.yyyy")</dd>
+
+                        <dt class="col-sm-5">Время</dt>
+                        <dd class="col-sm-7">@Model.Time.ToString(@"hh\:mm")</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-5">Продолжительность</dt>
+                        <dd class="col-sm-7">@Model.Duration минут</dd>
+
+                        <dt class="col-sm-5">Тип</dt>
+                        <dd class="col-sm-7">@(Model.IsGroup ? "Групповая" : "Индивидуальная")</dd>
+
+                        <dt class="col-sm-5">Участники</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge @(Model.CurrentParticipants >= Model.MaxParticipants ? "bg-danger" : "bg-success")">
+                                @Model.CurrentParticipants / @Model.MaxParticipants
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-5">Свободно мест</dt>
+                        <dd class="col-sm-7">@(Model.MaxParticipants - Model.CurrentParticipants)</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a asp-area="Admin" asp-action="Edit" asp-controller="TrainingSessions" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Изменить тренировку
+            </a>
+            <a asp-area="Admin" asp-action="Delete" asp-controller="TrainingSessions" asp-route-id="@Model.Id" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Удалить тренировку
+            </a>
+            <a asp-area="Admin" asp-action="Create" asp-controller="Enrollments" asp-route-trainingSessionId="@Model.Id" class="btn btn-success">
+                <i class="fas fa-user-plus"></i> Записать клиента
+            </a>
+        </div>
+    </div>
+
+    <!-- Список записанных клиентов -->
+    <div class="card glass-card">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-users"></i> Записанные клиенты 
+                <span class="badge bg-light text-dark ms-2">@ViewBag.Enrollments.Count</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.Enrollments != null && ViewBag.Enrollments.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>ФИО клиента</th>
+                                <th>Телефон</th>
+                                <th>Дата записи</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int index = 1;
+                                foreach (var enrollment in ViewBag.Enrollments)
+                                {
+                                    <tr>
+                                        <td>@index</td>
+                                        <td>@enrollment.ClientName</td>
+                                        <td>@enrollment.ClientPhone</td>
+                                        <td>@enrollment.EnrollmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>
+                                            <a asp-action="Details" asp-controller="Clients" asp-route-id="@enrollment.ClientId" class="btn btn-sm btn-info" title="Просмотр клиента">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <form asp-area="Admin" asp-controller="Enrollments" asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Отменить запись клиента?');">
+                                                <input type="hidden" name="id" value="@enrollment.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Отменить запись">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    index++;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <p class="text-muted">Клиенты пока не записаны на это занятие</p>
+                    <a asp-area="Admin" asp-action="Create" asp-controller="Enrollments" asp-route-trainingSessionId="@Model.Id" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Записать первого клиента
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

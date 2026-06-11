@@ -1,0 +1,74 @@
+@model FitnessSystem.Application.DTOs.CreateTrainingSessionDto
+
+@{
+    ViewData["Title"] = "Добавить тренировку";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Добавить тренировку</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="TrainingTypeId" class="control-label">Тип тренировки</label>
+                <select asp-for="TrainingTypeId" class="form-control" asp-items="ViewBag.TrainingTypes">
+                    <option value="">-- Выберите тип --</option>
+                </select>
+                <span asp-validation-for="TrainingTypeId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="TrainerId" class="control-label">Тренер</label>
+                <select asp-for="TrainerId" class="form-control" asp-items="ViewBag.Trainers">
+                    <option value="">-- Выберите тренера --</option>
+                </select>
+                <span asp-validation-for="TrainerId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Date" class="control-label">Дата</label>
+                <input asp-for="Date" class="form-control" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Time" class="control-label">Время</label>
+                <input asp-for="Time" class="form-control" type="time" min="09:00" max="21:00" />
+                <span asp-validation-for="Time" class="text-danger"></span>
+                <small class="text-muted">Тренировки проводятся с 9:00 до 21:00</small>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Duration" class="control-label">Продолжительность (мин)</label>
+                <input asp-for="Duration" class="form-control" type="number" min="1" />
+                <span asp-validation-for="Duration" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <div class="form-check">
+                    <input asp-for="IsGroup" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsGroup" class="form-check-label">Групповая тренировка</label>
+                </div>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="MaxParticipants" class="control-label">Максимум участников</label>
+                <input asp-for="MaxParticipants" class="form-control" type="number" min="1" />
+                <span asp-validation-for="MaxParticipants" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="TrainingRoomId" class="control-label">Зал</label>
+                <select asp-for="TrainingRoomId" class="form-control" asp-items="ViewBag.TrainingRooms">
+                    <option value="">-- Выберите зал --</option>
+                </select>
+                <span asp-validation-for="TrainingRoomId" class="text-danger"></span>
+                <small class="text-muted">Необязательно: выберите зал для проведения тренировки</small>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Создать" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

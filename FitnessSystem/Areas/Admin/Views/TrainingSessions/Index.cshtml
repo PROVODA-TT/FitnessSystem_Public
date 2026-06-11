@@ -1,0 +1,178 @@
+@{
+    ViewData["Title"] = "Расписание тренировок";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/main.min.css" />
+    <style>
+        #calendar { min-height: 600px; }
+        .fc-event { cursor: pointer; }
+        .fc-timegrid-slot { height: 2em; }
+        /* Светлый фон модального окна */
+        #eventModal .modal-content {
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        #eventModal .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border-bottom: none;
+        }
+        #eventModal .modal-title {
+            color: white;
+        }
+        #eventModal .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        #eventModal .modal-body {
+            background: #f8f9fa;
+            padding: 25px;
+        }
+        #eventModal .modal-footer {
+            background: #ffffff;
+            border-top: 1px solid #e9ecef;
+            border-radius: 0 0 15px 15px;
+        }
+        #eventModal dt {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        #eventModal dd {
+            color: #212529;
+            font-weight: 600;
+        }
+    </style>
+}
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h1 class="h4 m-0">Расписание тренировок</h1>
+    <div class="d-flex gap-2">
+        <a asp-area="Admin" asp-controller="WeekTemplates" asp-action="Index" class="btn btn-outline-primary">
+            <i class="fas fa-calendar-week"></i> Шаблоны недели
+        </a>
+        <a asp-action="Create" class="btn btn-primary">Добавить тренировку</a>
+    </div>
+</div>
+
+<div id="calendar"></div>
+
+<!-- Модальное окно -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventModalTitle" style="cursor: pointer;">Тренировка 📊</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Тип</dt>
+                    <dd class="col-sm-8" id="modalType"></dd>
+                    <dt class="col-sm-4">Тренер</dt>
+                    <dd class="col-sm-8" id="modalTrainer"></dd>
+                    <dt class="col-sm-4">Дата и время</dt>
+                    <dd class="col-sm-8" id="modalDateTime"></dd>
+                    <dt class="col-sm-4">Длительность</dt>
+                    <dd class="col-sm-8" id="modalDuration"></dd>
+                    <dt class="col-sm-4">Формат</dt>
+                    <dd class="col-sm-8" id="modalFormat"></dd>
+                    <dt class="col-sm-4">Участники</dt>
+                    <dd class="col-sm-8" id="modalSlots"></dd>
+                    
+                    <dt class="col-sm-4">Зал</dt>
+                    <dd class="col-sm-8" id="modalRoom">
+                        <span class="text-muted">Не указан</span>
+                    </dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" id="btnStats" class="btn btn-info">Детали</button>
+                <button type="button" id="btnEdit" class="btn btn-warning">Изменить</button>
+                <button type="button" id="btnDelete" class="btn btn-danger">Удалить</button>
+                <button type="button" id="btnEnroll" class="btn btn-success">✅ Записать клиента</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales/ru.global.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const calendarEl = document.getElementById('calendar');
+            const eventModal = new bootstrap.Modal(document.getElementById('eventModal'));
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                locale: 'ru',
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                buttonText: {
+                    today: 'Сегодня',
+                    month: 'Месяц',
+                    week: 'Неделя',
+                    day: 'День'
+                },
+                slotMinTime: '09:00:00',
+                slotMaxTime: '21:00:00',
+                events: '/api/calendar/events',
+                eventClick: function (info) {
+                    const props = info.event.extendedProps;
+                    const sessionId = props.trainingSessionId;
+
+                    document.getElementById('eventModalTitle').textContent = props.trainingTypeName;
+                    document.getElementById('modalType').textContent = props.trainingTypeName;
+                    document.getElementById('modalTrainer').textContent = props.trainerName;
+                    document.getElementById('modalDateTime').textContent = info.event.start.toLocaleString('ru-RU');
+                    document.getElementById('modalDuration').textContent = props.duration + ' мин';
+                    document.getElementById('modalFormat').textContent = props.isGroup ? 'Групповая' : 'Индивидуальная';
+                    document.getElementById('modalSlots').textContent = props.currentParticipants + ' / ' + props.maxParticipants;
+
+                    // Отображение зала
+                    const modalRoomEl = document.getElementById('modalRoom');
+                    if (props.trainingRoomName) {
+                        modalRoomEl.innerHTML = '<span class="badge bg-primary">' + props.trainingRoomName + '</span>';
+                    } else {
+                        modalRoomEl.innerHTML = '<span class="text-muted">Не указан</span>';
+                    }
+
+                    // Клик по названию тренировки открывает статистику
+                    document.querySelector('.modal-title').style.cursor = 'pointer';
+                    document.querySelector('.modal-title').onclick = function() {
+                        window.location.href = '/Admin/TrainingSessions/SessionStats/' + sessionId;
+                    };
+
+                    // Настраиваем кнопки
+                    document.getElementById('btnStats').onclick = function() {
+                        window.location.href = '/Admin/TrainingSessions/SessionStats/' + sessionId;
+                    };
+                    document.getElementById('btnEdit').onclick = function() {
+                        window.location.href = '/Admin/TrainingSessions/Edit/' + sessionId;
+                    };
+                    document.getElementById('btnDelete').onclick = function() {
+                        window.location.href = '/Admin/TrainingSessions/Delete/' + sessionId;
+                    };
+                    document.getElementById('btnEnroll').onclick = function() {
+                        window.location.href = '/Admin/Enrollments/Create?trainingSessionId=' + sessionId;
+                    };
+
+                    eventModal.show();
+                },
+                eventDidMount: function (info) {
+                    const props = info.event.extendedProps;
+                    info.el.title = props.trainingTypeName + '\nТренер: ' + props.trainerName + '\nМест: ' + props.currentParticipants + '/' + props.maxParticipants;
+                }
+            });
+
+            calendar.render();
+        });
+    </script>
+}

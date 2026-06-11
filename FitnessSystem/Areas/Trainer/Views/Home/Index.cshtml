@@ -1,0 +1,96 @@
+@model FitnessSystem.Application.DTOs.TrainerDashboardDto
+
+@{
+    ViewData["Title"] = "Кабинет тренера";
+    Layout = "~/Areas/Trainer/Views/Shared/_Layout.cshtml";
+}
+
+<div class="py-4">
+    <h1 class="mb-4">🏋️ Кабинет тренера</h1>
+
+    <!-- Статистика -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-info h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Занятий сегодня</h6>
+                        <h3 class="mb-0">@Model.TodaySessions.Count</h3>
+                    </div>
+                    <div class="fs-1 text-info">📅</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-success h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Записано клиентов</h6>
+                        <h3 class="mb-0">@Model.TotalUpcomingClients</h3>
+                    </div>
+                    <div class="fs-1 text-success">👥</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Расписание на сегодня -->
+    <div class="card mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📋 Расписание на сегодня</h5>
+            <a asp-area="trainer" asp-controller="Schedule" asp-action="Index" class="btn btn-outline-primary btn-sm">Полное расписание</a>
+        </div>
+        <div class="card-body">
+            @if (Model.TodaySessions.Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var session in Model.TodaySessions)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <div class="fw-semibold">
+                                    @session.TrainingTypeName
+                                    <span class="badge @(session.IsGroup ? "bg-primary" : "bg-purple") ms-2">
+                                        @(session.IsGroup ? "Групповая" : "Индивидуальная")
+                                    </span>
+                                </div>
+                                <div class="text-muted small">
+                                    🕐 @session.Time.ToString("hh\\:mm") — @(session.Time.Add(TimeSpan.FromMinutes(session.Duration)).ToString("hh\\:mm"))
+                                    · 👥 @session.EnrolledClients / @session.MaxParticipants
+                                </div>
+                            </div>
+                            <a asp-area="trainer" asp-controller="Clients" asp-action="BySession" asp-route-trainingSessionId="@session.TrainingSessionId" class="btn btn-outline-secondary btn-sm">Клиенты</a>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Сегодня занятий нет.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Быстрые ссылки -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">📅 Моё расписание</h5>
+                    <p class="card-text text-muted">Управление занятиями и записями</p>
+                    <a asp-area="trainer" asp-controller="Schedule" asp-action="Index" class="btn btn-primary">Перейти</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">👥 Мои клиенты</h5>
+                    <p class="card-text text-muted">Список клиентов по занятиям</p>
+                    <a asp-area="trainer" asp-controller="Clients" asp-action="Index" class="btn btn-primary">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

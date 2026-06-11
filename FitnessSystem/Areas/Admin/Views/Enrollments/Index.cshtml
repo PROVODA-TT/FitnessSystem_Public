@@ -1,0 +1,34 @@
+@model IEnumerable<FitnessSystem.Application.DTOs.EnrollmentDto>
+
+@{
+    ViewData["Title"] = "Записи на тренировки";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Записи на тренировки</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Добавить запись</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Клиент</th>
+            <th>Тренировка</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ClientName</td>
+                <td>@item.TrainingSessionInfo</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Детали</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Удалить</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

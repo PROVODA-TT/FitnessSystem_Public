@@ -1,0 +1,247 @@
+@model FitnessSystem.Application.DTOs.ClientDashboardDto
+
+@{
+    ViewData["Title"] = "Личный кабинет клиента";
+}
+
+<div class="text-center mb-4" data-aos="fade-down" data-aos-duration="800">
+    <h1><i class="fas fa-user-circle text-primary"></i> Добро пожаловать! 👋</h1>
+    <p class="lead">Ваш личный кабинет для записи на тренировки</p>
+</div>
+
+@if (Model.SubscriptionExpiringSoon && Model.ActiveSubscription != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert" data-aos="fade-down" data-aos-delay="200">
+        <i class="fas fa-exclamation-triangle"></i> Ваш абонемент <strong>@Model.ActiveSubscription.PlanName</strong> истекает через <strong>@Model.DaysUntilExpiration @(Model.DaysUntilExpiration == 1 ? "день" : "дня")</strong>!
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Абонемент -->
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        @if (Model.ActiveSubscription != null)
+        {
+            <div class="card h-100 glass-card border-@Model.ActiveSubscription.StatusColor">
+                <div class="card-header bg-@Model.ActiveSubscription.StatusColor text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-id-card"></i> Мой абонемент</h5>
+                        <span class="badge bg-white text-@Model.ActiveSubscription.StatusColor">@Model.ActiveSubscription.StatusText</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title"><i class="fas fa-crown text-warning"></i> @Model.ActiveSubscription.PlanName</h6>
+                    <p class="text-muted small mb-2">
+                        <i class="fas fa-calendar-check"></i> Действует до: @Model.ActiveSubscription.EndDate.ToString("dd.MM.yyyy")
+                    </p>
+
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Использовано @Model.ActiveSubscription.UsedVisits из @Model.ActiveSubscription.TotalVisits</span>
+                            <span>@Model.ActiveSubscription.RemainingVisits осталось</span>
+                        </div>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-@Model.ActiveSubscription.StatusColor"
+                                 role="progressbar"
+                                 style="width: @Model.ActiveSubscription.UsagePercent%"
+                                 aria-valuenow="@Model.ActiveSubscription.UsagePercent"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                                @((int)Model.ActiveSubscription.UsagePercent)%
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-gradient btn-sm btn-buy-subscription">
+                        <i class="fas fa-shopping-cart"></i> Купить новый
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card h-100 glass-card border-secondary">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-id-card"></i> Мой абонемент</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted"><i class="fas fa-info-circle"></i> У вас нет активного абонемента.</p>
+                    <button type="button" class="btn btn-gradient btn-gradient-success btn-buy-subscription">
+                        <i class="fas fa-shopping-cart"></i> Купить абонемент
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Ближайшие тренировки -->
+    <div class="col-md-8" data-aos="fade-up" data-aos-delay="200">
+        <div class="card h-100 glass-card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-alt text-primary"></i> Ближайшие тренировки</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.UpcomingSessions.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var session in Model.UpcomingSessions)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <div class="fw-semibold"><i class="fas fa-dumbbell text-info"></i> @session.TrainingTypeName</div>
+                                    <div class="text-muted small">
+                                        <i class="fas fa-calendar"></i> @session.Date.ToString("dd.MM.yyyy")
+                                        <i class="fas fa-clock ms-2"></i> @session.Time.ToString("hh\\:mm")
+                                        <i class="fas fa-user ms-2"></i> @session.TrainerName
+                                    </div>
+                                </div>
+                                <a asp-action="Index" asp-controller="Schedule" class="btn btn-gradient btn-sm">
+                                    <i class="fas fa-arrow-right"></i> К расписанию
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted"><i class="fas fa-info-circle"></i> У вас нет предстоящих тренировок.</p>
+                    <a asp-action="Index" asp-controller="Schedule" class="btn btn-gradient btn-gradient-success">
+                        <i class="fas fa-calendar-check"></i> Записаться на тренировку
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Быстрые ссылки -->
+<div class="row g-4 mt-2">
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="card h-100 glass-card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-calendar-alt fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title">Расписание</h5>
+                <p class="card-text text-muted">Все доступные тренировки</p>
+                <a asp-action="Index" asp-controller="Schedule" class="btn btn-gradient">
+                    <i class="fas fa-search"></i> Смотреть
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="400">
+        <div class="card h-100 glass-card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-clipboard-list fa-3x text-success"></i>
+                </div>
+                <h5 class="card-title">Мои записи</h5>
+                <p class="card-text text-muted">Управление записями</p>
+                <a asp-action="Index" asp-controller="MyEnrollments" class="btn btn-gradient btn-gradient-success">
+                    <i class="fas fa-arrow-right"></i> Перейти
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="500">
+        <div class="card h-100 glass-card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-id-card fa-3x text-warning"></i>
+                </div>
+                <h5 class="card-title">Абонементы</h5>
+                <p class="card-text text-muted">Покупка и управление</p>
+                <a asp-action="Index" asp-controller="Subscriptions" class="btn btn-gradient btn-gradient-warning">
+                    <i class="fas fa-shopping-bag"></i> Мои абонементы
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="buyModalContainer"></div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.btn-buy-subscription').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const container = document.getElementById('buyModalContainer');
+
+                const resp = await fetch('/client/subscriptions/GetPlans');
+                const plans = await resp.json();
+
+                let html = '<div class="modal fade" id="buySubscriptionModal" tabindex="-1">';
+                html += '<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">';
+                html += '<div class="modal-content glass-card">';
+                html += '<div class="modal-header"><h5 class="modal-title"><i class="fas fa-shopping-cart"></i> Купить абонемент</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>';
+                html += '<div class="modal-body">';
+                html += '<p class="lead text-muted mb-4">Инвестируйте в своё здоровье</p>';
+
+                const groups = { group: '🏃 Групповые', individual: '💪 Персональные', combo: '💎 Комбинированные' };
+
+                for (const [key, label] of Object.entries(groups)) {
+                    const groupPlans = plans.filter(p => p.category === key);
+                    if (groupPlans.length === 0) continue;
+
+                    html += '<h6 class="mb-3">' + label + '</h6>';
+                    html += '<div class="row mb-4">';
+                    for (const plan of groupPlans) {
+                        const borderClass = plan.name.includes('Безлимит') ? 'border-primary' : plan.name.includes('12') ? 'border-warning' : key === 'combo' ? 'border-success' : '';
+                        const btnClass = key === 'combo' ? 'btn-gradient-success' : key === 'individual' ? 'btn-gradient-warning' : '';
+                        html += '<div class="col-md-4 mb-3">';
+                        html += '<div class="card h-100 shadow-sm glass-card-light ' + borderClass + '">';
+                        html += '<div class="card-body d-flex flex-column">';
+                        html += '<h6 class="card-title"><i class="fas fa-star text-warning"></i> ' + plan.name + '</h6>';
+                        html += '<h4 class="text-primary mb-2">' + plan.price.toLocaleString('ru-RU') + ' ₽</h4>';
+                        html += '<p class="card-text small text-muted">' + (plan.description || '') + '</p>';
+                        html += '<ul class="list-unstyled small mt-auto">';
+                        html += '<li><i class="fas fa-check text-success"></i> ' + plan.includedVisits + ' посещ.</li>';
+                        html += '<li><i class="fas fa-check text-success"></i> ' + plan.durationDays + ' дн.</li></ul>';
+                        html += '<button type="button" class="btn btn-gradient ' + btnClass + ' btn-sm w-100 btn-buy-plan" data-plan-id="' + plan.id + '" data-plan-name="' + plan.name + '"><i class="fas fa-shopping-cart"></i> Купить</button>';
+                        html += '</div></div></div>';
+                    }
+                    html += '</div>';
+                }
+
+                html += '</div>';
+                html += '<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fas fa-times"></i> Закрыть</button></div>';
+                html += '</div></div></div>';
+
+                container.innerHTML = html;
+
+                const modal = new bootstrap.Modal(document.getElementById('buySubscriptionModal'));
+                modal.show();
+
+                container.querySelectorAll('.btn-buy-plan').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const planId = this.dataset.planId;
+                        const planName = this.dataset.planName;
+
+                        if (confirm('Купить абонемент "' + planName + '"?')) {
+                            fetch('/client/subscriptions/BuyAjax?planId=' + planId, {
+                                method: 'POST',
+                                headers: {
+                                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                                }
+                            })
+                            .then(r => r.json().then(data => ({ ok: r.ok, data })))
+                            .then(({ ok, data }) => {
+                                if (ok) {
+                                    showToast(data.message, 'success');
+                                    modal.hide();
+                                    setTimeout(() => location.reload(), 1500);
+                                } else {
+                                    showToast(data.message, 'danger');
+                                }
+                            })
+                            .catch(err => {
+                                showToast('Ошибка при покупке: ' + err.message, 'danger');
+                            });
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}
